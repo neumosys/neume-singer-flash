@@ -1,0 +1,11 @@
+.git
+node_modules
+models
+seed-vc
+jobs
+projects
+voices
+out
+.venv
+__pycache__
+*.pyc

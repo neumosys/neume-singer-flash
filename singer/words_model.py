@@ -98,8 +98,8 @@ def batchify(lines, stats, dev, max_t=600):
 
 @torch.no_grad()
 def words_sample(model, b, steps=32, guidance=1.0, seed=0):
-    g = torch.Generator(device=b["feats"].device).manual_seed(seed)
-    h = model.cond(b); x = torch.randn(b["feats"].shape, generator=g, device=h.device)
+    g = torch.Generator(device="cpu").manual_seed(seed)       # noise drawn on the CPU: the same take on every device
+    h = model.cond(b); x = torch.randn(b["feats"].shape, generator=g).to(h.device)
     for i in range(steps):
         t = torch.full((x.shape[0],), i / steps, device=h.device)
         v = model.velocity(x, t, h, b["pad"])

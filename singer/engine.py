@@ -28,6 +28,8 @@ class Singer:
         st = torch.load(f"{model_dir}/w9/stats.pt", weights_only=False); self.voc = st["phonemes"]; self.stats = (st["mu"], st["sd"])
         self.words = tw.WordsModel(len(self.voc) + 8); self.words.load_state_dict(torch.load(f"{model_dir}/w9/model.pt", map_location="cpu")); self.words.eval()
         self.curve = cv.CurveFlow(); self.curve.load_state_dict(torch.load(f"{model_dir}/curve/model_16000.pt", map_location="cpu")); self.curve.eval()
+        self.mdev = self.dev if torch.device(self.dev).type == "cuda" else "cpu"   # our two models: on an NVIDIA GPU if there is one
+        self.words.to(self.mdev); self.curve.to(self.mdev)
         self._voices, self._backs = {}, {}; self.voice_dirs = [f"{model_dir}/voices"]   # add folders here for user voices
 
     def voices(self):
@@ -72,7 +74,7 @@ class Singer:
         ids, _ = self._phonemes([w for w, _ in words], lang); fr = lambda t: int(round((t - t0) * FPS)); T2 = 2 * T
         nts = sorted([(int(round((s - t0) * 100)), int(round((e - t0) * 100)), p + 12 * oct_) for s, e, p in notes])
         nts = [(a, nts[k + 1][0] if k + 1 < len(nts) and 0 < nts[k + 1][0] - b < 8 else b, p) for k, (a, b, p) in enumerate(nts)]
-        hz, inn = cv.curve_for_notes(self.curve, nts, T2, seed=1, temp=1.0)
+        hz, inn = cv.curve_for_notes(self.curve, nts, T2, seed=1, temp=1.0, dev=self.mdev)
         if smooth_hz:   # low-pass each voiced run of the pitch line
             hz = hz.copy(); v = hz > 0; idx = np.flatnonzero(np.diff(np.concatenate([[0], v.astype(int), [0]])))
             for a_, b_ in zip(idx[0::2], idx[1::2]):
@@ -85,10 +87,10 @@ class Singer:
         v = inn[0::2]; lf = np.where(v, np.log(np.maximum(hz[0::2], 1)), 0).astype(np.float32)
         wd = [(max(0, fr(ns[0][0])), fr(ns[-1][1]), pid) for (_, ns), pid in zip(words, ids)]
         b = tw.batchify([{"feats": torch.zeros(T, 768, dtype=torch.float16), "lf0": torch.from_numpy(lf).half(),
-                          "voiced": torch.from_numpy(v.astype(np.uint8)), "words": wd, "lang": lang}], self.stats, "cpu")
+                          "voiced": torch.from_numpy(v.astype(np.uint8)), "words": wd, "lang": lang}], self.stats, self.mdev)
         torch.manual_seed(0); x, vo = tw.words_sample(self.words, b, steps=32, guidance=float(guidance), seed=100 * seed)
-        S = (x[0].float() * self.stats[1] + self.stats[0])[None].to(self.dev)
-        vm = np.repeat(vo[0].float().numpy() > 0.5, 2)
+        S = (x[0].float().cpu() * self.stats[1] + self.stats[0])[None].to(self.dev)
+        vm = np.repeat(vo[0].float().cpu().numpy() > 0.5, 2)
         F0 = torch.from_numpy(np.where(vm[:len(hz)], hz[:len(vm)], 0).astype(np.float32)).to(self.dev)[None]
         cond, *_ = self.vc.length_regulator(S, ylens=torch.LongTensor([int(round(T / FPS * SR / HOP))]).to(self.dev), n_quantizers=3, f0=F0)
         cat = torch.cat([V["prompt"], cond], 1); torch.manual_seed(seed)

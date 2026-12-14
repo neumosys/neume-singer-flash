@@ -3,7 +3,8 @@
 Notes and lyrics in, singing out.
 
 You give it a melody (notes) and the words. It sings them in the voice of a short reference clip you supply.
-It runs on a laptop: about 8 seconds per sung line on an Apple M5 Max once the models are loaded.
+It runs on a laptop: about 8 seconds per sung line on an Apple M5 Max once the models are loaded, and about 6 seconds
+on an NVIDIA RTX A4000.
 
 Flash is the fast, single-pass singer from [Neume](https://neume.io). The code is released under GPL-3.0. Its models are released
 under CC BY-NC 4.0 (non-commercial) and were trained on proprietary data (see Models).
@@ -55,6 +56,20 @@ pip install -r seed-vc/requirements.txt
 
 `setup_models.py` clones Seed-VC at the commit we tested and downloads the model files (about 0.3 GB of ours, plus
 Seed-VC's own).
+
+### With Docker (Linux with an NVIDIA GPU)
+
+```bash
+docker build -t neume-singer-flash .
+```
+
+```bash
+docker run --gpus all -p 8766:8766 -v flash-data:/data neume-singer-flash
+```
+
+Then open http://localhost:8766. The models are downloaded into the `/data` volume on the first Sing, and your voices,
+projects and takes are kept there too. You need the NVIDIA Container Toolkit for `--gpus all`. On a Mac, use the pip
+install above: Docker cannot use the Apple GPU.
 
 ## Use it
 
