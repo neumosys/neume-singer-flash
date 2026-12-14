@@ -1,0 +1,12 @@
+{
+  "bpm": 112,
+  "notes": [
+    {"beat": 0,   "len": 0.5, "pitch": "A3",  "word": "आज"},
+    {"beat": 0.5, "len": 0.5, "pitch": "B3",  "word": "~"},
+    {"beat": 1,   "len": 1,   "pitch": "D4",  "word": "फेरि"},
+    {"beat": 2,   "len": 1,   "pitch": "E4",  "word": "घाम"},
+    {"beat": 3,   "len": 0.5, "pitch": "D4",  "word": "लाग्यो"},
+    {"beat": 3.5, "len": 1,   "pitch": "C#4", "word": "~"},
+    {"beat": 4.5, "len": 1.5, "pitch": "B3",  "word": "~"}
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "name": "neume-singer-flash-web",
+  "private": true,
+  "scripts": {
+    "css": "tailwindcss -i web/src.css -o web/app.css --minify",
+    "css:watch": "tailwindcss -i web/src.css -o web/app.css --watch"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "4.2.1",
+    "tailwindcss": "4.2.1"
+  }
+}

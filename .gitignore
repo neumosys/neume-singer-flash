@@ -1,0 +1,13 @@
+__pycache__/
+models
+models/
+seed-vc/
+jobs/
+out/
+node_modules/
+.venv/
+.env
+projects/
+voices/
+.DS_Store
+*.pyc

@@ -1,0 +1,54 @@
+@import "tailwindcss";
+@source "./index.html";
+@source "./app.js";
+
+@font-face { font-family: "Unbounded"; font-style: normal; font-display: swap; font-weight: 200 900; src: url("fonts/unbounded.woff2") format("woff2-variations"); }
+@font-face { font-family: "Inter Tight"; font-style: normal; font-display: swap; font-weight: 100 900; src: url("fonts/inter-tight.woff2") format("woff2-variations"); }
+
+/* Neume's palette (nativev2 palettes.ts): dark is the default, light follows the system. */
+:root {
+  color-scheme: dark;
+  --c-bg: #0F1A29; --c-chrome: #101C2D; --c-surface: #151F32; --c-raise: #1A2840; --c-line: #1E2B40; --c-line-strong: #2B3B59;
+  --c-ink: #F7FAFD; --c-muted: #A9C4E8; --c-dim: #7F97BA; --c-teal: #39D1E0; --c-play: #1F7C9E; --c-on-play: #FFFFFF;
+  --c-row-alt: rgba(3, 10, 20, 0.22); --c-danger: #FF7A7A; --c-shadow: rgba(0, 0, 0, 0.45);
+  --c-sel: #FFB56B; --c-sel-edge: rgba(255, 233, 204, 0.75); --c-sel-glow: rgba(255, 181, 107, 0.22);
+  --c-n0: #7F92AD; --c-n1: #86D8D2; --c-n2: #97A8F4; --c-n3: #9BD6AE; --c-n4: #E7A9CB; --c-n5: #E2D48C; --c-on-note: #0B1B2C; --c-on-note-dim: rgba(11, 27, 44, 0.62);
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+    --c-bg: #F9F8F8; --c-chrome: #FFFFFF; --c-surface: #FFFFFF; --c-raise: #F2F4F7; --c-line: #E6EAF0; --c-line-strong: #D3DBE6;
+    --c-ink: #061A36; --c-muted: #5B6B82; --c-dim: #8492A6; --c-teal: #23898C; --c-play: #23898C; --c-on-play: #FFFFFF;
+    --c-row-alt: rgba(49, 65, 87, 0.045); --c-danger: #C62828; --c-shadow: rgba(6, 26, 54, 0.14);
+    --c-sel: #FFB25E; --c-sel-edge: rgba(201, 110, 20, 0.45); --c-sel-glow: rgba(240, 140, 40, 0.22);
+    --c-n0: #B9C4D4; --c-n1: #8FDDD6; --c-n2: #A6B4F6; --c-n3: #A5DDB6; --c-n4: #EDB4D2; --c-n5: #E6D88F; --c-on-note: #061A36; --c-on-note-dim: rgba(6, 26, 54, 0.6);
+  }
+}
+
+@theme inline {
+  --font-display: "Unbounded", system-ui, sans-serif;
+  --font-body: "Inter Tight", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-lyric: "Inter Tight", "Kohinoor Devanagari", "Noto Sans Devanagari", "Devanagari Sangam MN", system-ui, sans-serif;
+  --color-bg: var(--c-bg); --color-chrome: var(--c-chrome); --color-surface: var(--c-surface); --color-raise: var(--c-raise);
+  --color-line: var(--c-line); --color-line-strong: var(--c-line-strong); --color-ink: var(--c-ink); --color-muted: var(--c-muted);
+  --color-dim: var(--c-dim); --color-teal: var(--c-teal); --color-play: var(--c-play); --color-on-play: var(--c-on-play);
+  --color-danger: var(--c-danger); --color-on-note: var(--c-on-note); --color-on-note-dim: var(--c-on-note-dim);
+  --color-create-from: #ACD8FE; --color-create-mid: #B7E9A6; --color-create-to: #ADF257; --color-on-create: #0B1B2C;
+}
+
+html, body { height: 100%; }
+body { font-family: var(--font-body); background: var(--c-bg); color: var(--c-ink); -webkit-font-smoothing: antialiased; }
+.note { background: var(--note); color: var(--c-on-note); }
+.note[data-c="0"] { --note: var(--c-n0); } .note[data-c="1"] { --note: var(--c-n1); } .note[data-c="2"] { --note: var(--c-n2); } .note[data-c="3"] { --note: var(--c-n3); } .note[data-c="4"] { --note: var(--c-n4); } .note[data-c="5"] { --note: var(--c-n5); }
+.note.sel { --note: var(--c-sel); box-shadow: inset 0 0 0 1px var(--c-sel-edge), 0 0 0 3px var(--c-sel-glow); }
+.note.empty { background: transparent; box-shadow: inset 0 0 0 1.5px var(--c-dim); color: var(--c-dim); }
+.note.empty.sel { background: var(--c-sel-glow); box-shadow: inset 0 0 0 1.5px var(--c-sel); color: var(--c-sel); }
+.pop { box-shadow: 0 18px 50px var(--c-shadow); }
+input[type="range"].scrub { -webkit-appearance: none; appearance: none; height: 3px; border-radius: 2px; background: var(--c-line-strong); outline: none; }
+input[type="range"].scrub::-webkit-slider-thumb { -webkit-appearance: none; width: 11px; height: 11px; border-radius: 50%; background: var(--c-ink); cursor: pointer; }
+#roll::-webkit-scrollbar { height: 10px; width: 10px; } #roll::-webkit-scrollbar-thumb { background: var(--c-line-strong); border-radius: 5px; } #roll::-webkit-scrollbar-corner { background: transparent; }
+.note { transition: filter 80ms, box-shadow 80ms; }
+.note:hover { filter: brightness(1.12); box-shadow: 0 0 0 2px color-mix(in srgb, var(--note) 35%, transparent); }
+.note.sel:hover { box-shadow: inset 0 0 0 1px var(--c-sel-edge), 0 0 0 4px var(--c-sel-glow); }
+.note.empty:hover { background: color-mix(in srgb, var(--c-dim) 18%, transparent); box-shadow: inset 0 0 0 1.5px var(--c-muted); filter: none; }
+.note.empty.sel:hover { box-shadow: inset 0 0 0 1.5px var(--c-sel); }

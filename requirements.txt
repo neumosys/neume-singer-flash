@@ -1,0 +1,10 @@
+# What this repository's own code needs. Seed-VC has its own list: after `python setup_models.py`,
+# also run `pip install -r seed-vc/requirements.txt` (on a Mac: seed-vc/requirements-mac.txt).
+# Install torch and torchaudio first, the build that fits your machine.
+numpy<2
+scipy
+soundfile
+librosa
+phonemizer>=3.3
+espeakng-loader>=0.2.4
+huggingface_hub

@@ -1,0 +1,24 @@
+Neume Singer Flash model files
+Copyright (c) 2026 Neumosys
+
+The model files of Neume Singer Flash (the words model and the pitch-curve model, published at
+https://huggingface.co/neumosys/neume-singer-flash) are licensed under the Creative Commons
+Attribution-NonCommercial 4.0 International licence (CC BY-NC 4.0).
+
+Full text: https://creativecommons.org/licenses/by-nc/4.0/legalcode
+Summary:   https://creativecommons.org/licenses/by-nc/4.0/
+
+In short, and without replacing the full text:
+
+- You may use, copy and share the model files, and adapt them, for non-commercial purposes.
+- You must give credit: "Neume Singer Flash by Neumosys", with a link to the page above, and say if you
+  changed the files.
+- You may not use the model files for commercial purposes. For a commercial licence, contact Neumosys
+  through https://neume.io.
+
+This licence covers the model files only. The code in this repository is under GPL-3.0 (see LICENSE). The Neume
+name and logo are not licensed (see web/brand/NOTICE.md). Seed-VC and the other models it loads have their own
+licences.
+
+Responsible use: do not use these models to imitate a real person's voice without their permission, or to pass
+off generated singing as a recording of a real artist.
