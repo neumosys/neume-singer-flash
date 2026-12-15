@@ -1,3 +1,5 @@
+
+
 # Neume Singer Flash
 
 Notes and lyrics in, singing out.
@@ -5,6 +7,8 @@ Notes and lyrics in, singing out.
 You give it a melody (notes) and the words. It sings them in the voice of a short reference clip you supply.
 It runs on a laptop: about 8 seconds per sung line on an Apple M5 Max once the models are loaded, and about 6 seconds
 on an NVIDIA RTX A4000.
+
+https://github.com/user-attachments/assets/cd00552d-2ef6-41b6-bd71-621aaa762388
 
 Flash is the fast, single-pass singer from [Neume](https://neume.io). The code is released under GPL-3.0. Its models are released
 under CC BY-NC 4.0 (non-commercial) and were trained on proprietary data (see Models).
