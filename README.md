@@ -30,16 +30,11 @@ under CC BY-NC 4.0 (non-commercial) and were trained on proprietary data (see Mo
 
 ## How it works
 
-```
-words ──► phonemes (espeak-ng) ─┐
-                                ├─► words model ──► speech features ─┐
-notes ──► pitch-curve model ────┘                                    ├─► Seed-VC ──► singing
-                                                  reference clip ────┘
-```
+![How it works: words go through espeak-ng and notes through the Curve pitch model into the W9 words model, then Seed-VC renders the singing in the reference voice](docs/how-it-works.png)
 
 1. **Phonemes.** espeak-ng turns each word into its sounds.
-2. **Pitch curve.** A small flow model turns the written notes into the pitch line a singer would actually produce.
-3. **Words model.** A flow model produces speech features (the kind a speech recogniser hears) for those sounds, timed
+2. **Curve, the pitch model.** A small flow model turns the written notes into the pitch line a singer would actually produce.
+3. **W9, the words model.** A flow model produces speech features (the kind a speech recogniser hears) for those sounds, timed
    to the notes and shaped by the pitch line.
 4. **Voice.** [Seed-VC](https://github.com/Plachtaa/seed-vc) (its 44 kHz singing model) renders those features at that
    pitch in the voice of your reference clip.
