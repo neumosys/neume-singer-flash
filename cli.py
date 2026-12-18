@@ -4,8 +4,8 @@
   python cli.py --voices                            list the singers
   python cli.py --add-voice clip.wav --name Asha    make a new singer from an audio clip
 
-If the server is running (python server.py) it is used, so the singer is already loaded and a line takes seconds.
-Otherwise the singer is loaded here first, which takes a minute or two. --server picks another address, --no-server skips it."""
+If the server is running (python server.py) it is used, so successive renders reuse the singer.
+Otherwise the singer is loaded in this process. --server picks another address, --no-server skips it."""
 import argparse, json, os, shutil, sys, urllib.error, urllib.parse, urllib.request
 
 D = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, D)

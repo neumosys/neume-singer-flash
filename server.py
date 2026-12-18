@@ -17,13 +17,13 @@ Serves the page in web/ and sings what it sends:
 Projects are files in projects/, takes are folders in jobs/ (deleting a project keeps its takes on disk).
 Each lyric line is sung on its own (the words model holds at most 12 s) and placed on the melody's timeline; the audio
 starts 0.3 s before the first note. One job at a time. The singer loads on the first job and stays loaded.
-Env: MODEL_DIR (default ./models), SEEDVC_DIR (default ./seed-vc), PORT, HOST."""
+Env: MODEL_DIR (default ./models), PORT, HOST."""
 import json, os, queue, re, sys, threading, time
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit, parse_qs
 
 D = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, D)
-MODEL_DIR = os.environ.get("MODEL_DIR", f"{D}/models"); SEEDVC = os.environ.get("SEEDVC_DIR", f"{D}/seed-vc"); PORT = int(os.environ.get("PORT", 8766))
+MODEL_DIR = os.environ.get("MODEL_DIR", f"{D}/models"); PORT = int(os.environ.get("PORT", 8766))
 JOBS, Q, LOCK, SINGER = {}, queue.Queue(), threading.Lock(), None
 LEAD, GAP, MAXLINE, SR = 0.3, 0.02, 12.0, 44100
 
@@ -94,8 +94,8 @@ def run(j):
     if SINGER is None:
         set_(j, state="singing", msg="Loading the singer")
         from singer.engine import Singer
-        import setup_models; setup_models.ensure(MODEL_DIR, SEEDVC)      # first run: fetch the models and Seed-VC
-        SINGER = Singer(MODEL_DIR, SEEDVC); SINGER.voice_dirs = VOICE_DIRS
+        import setup_models; setup_models.ensure(MODEL_DIR)      # first run: fetch the models
+        SINGER = Singer(MODEL_DIR); SINGER.voice_dirs = VOICE_DIRS
     lines = j["lines"]; total = max(n[1] for l in lines for _, ns in l for n in ns) + 1.0; out = np.zeros(int(total * SR), np.float32); f = int(0.02 * SR)
     for li, words in enumerate(lines):
         set_(j, state="singing", step=li + 1, total=len(lines), msg=f"Singing line {li + 1} of {len(lines)}")

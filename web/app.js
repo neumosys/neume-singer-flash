@@ -480,7 +480,7 @@ async function sing() {
       try { j = await (await fetch('/api/job/' + d.id)).json(); } catch (e) { continue; }
       const el_ = Math.round((Date.now() - t0) / 1000), mm = `${Math.floor(el_ / 60)}:${String(el_ % 60).padStart(2, '0')}`;
       if (j.state === 'failed') throw new Error(j.msg);
-      flash(j.msg === 'Loading the singer' ? `Loading the singer, about a minute and a half the first time (${mm})` : `${j.msg} (${mm})`);
+      flash(`${j.msg} (${mm})`);
       if (j.state === 'done') { await loadTakes(d.id); flash(`Sung in ${mm}.`); playTake(); break; }
     }
   } catch (err) { flash(err.message, true); }

@@ -1,5 +1,5 @@
 """Words model: lyrics (phonemes) + word timing windows + smooth melody -> the Whisper-small features a singer would
-make (what Seed-VC turns into a voice), drawn with a flow head (rectified flow), plus a tone on/off head.
+make, drawn with a flow head (rectified flow), plus a tone on/off head.
 
   cond:  phoneme encoder (transformer) ; frame encoder: melody + position-in-word features, cross-attention to
          the phonemes of ITS OWN word only (frames between words see a <gap> token) -> h [T, d]
@@ -97,7 +97,7 @@ def batchify(lines, stats, dev, max_t=600):
 
 
 @torch.no_grad()
-def words_sample(model, b, steps=32, guidance=1.0, seed=0):
+def words_sample(model, b, steps=32, guidance=1.0, seed=0, return_hidden=False):
     g = torch.Generator(device="cpu").manual_seed(seed)       # noise drawn on the CPU: the same take on every device
     h = model.cond(b); x = torch.randn(b["feats"].shape, generator=g).to(h.device)
     for i in range(steps):
@@ -106,4 +106,5 @@ def words_sample(model, b, steps=32, guidance=1.0, seed=0):
         if guidance != 1.0:
             v0 = model.velocity(x, t, model.null.expand_as(h), b["pad"]); v = v0 + guidance * (v - v0)
         x = x + v / steps
-    return x, torch.sigmoid(model.voiced(h)[..., 0])
+    voiced = torch.sigmoid(model.voiced(h)[..., 0])
+    return (x, voiced, h) if return_hidden else (x, voiced)

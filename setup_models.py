@@ -1,40 +1,63 @@
-"""Fetch what the singer needs and does not ship in this repository:
+"""Download the Flash inference files or verify a local installation offline."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
 
-  our model files   from Hugging Face (HF_REPO below) into models/
-  Seed-VC           cloned at the commit we tested into seed-vc/
-
-  python setup_models.py            fetch whatever is missing
-  python setup_models.py --check    only say what is missing
-
-server.py and cli.py call ensure() themselves, so the first run fetches everything; this script is for doing it ahead."""
-import os, subprocess, sys
-
-D = os.path.dirname(os.path.abspath(__file__))
-HF_REPO, HF_REV = "neumosys/neume-singer-flash", "main"
-FILES = ["w9/model.pt", "w9/stats.pt", "curve/model_16000.pt"]          # about 250 MB
-SEEDVC_URL, SEEDVC_REV = "https://github.com/Plachtaa/seed-vc.git", "51383efd921027683c89e5348211d93ff12ac2a8"
+ROOT = Path(__file__).resolve().parent
+DEFAULT_DIR = Path(os.environ.get("MODEL_DIR", ROOT / "models"))
+MANIFEST = json.loads((ROOT / "model_files.json").read_text())
 
 
-def missing(model_dir=f"{D}/models", seedvc_dir=f"{D}/seed-vc"):
-    out = [f for f in FILES if not os.path.exists(f"{model_dir}/{f}")]
-    if not os.path.exists(f"{seedvc_dir}/inference.py"): out.append("seed-vc")
-    return out
+def _valid(path, size, digest, verify):
+    if not path.is_file() or path.stat().st_size != size:
+        return False
+    if not verify:
+        return True
+    sha = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(4 << 20), b""):
+            sha.update(chunk)
+    return sha.hexdigest() == digest
 
 
-def ensure(model_dir=f"{D}/models", seedvc_dir=f"{D}/seed-vc", say=print):
-    need = missing(model_dir, seedvc_dir)
-    files = [f for f in need if f != "seed-vc"]
-    if files:
+def missing(model_dir=DEFAULT_DIR, *, verify=False):
+    root = Path(model_dir)
+    return [name for source in MANIFEST.values() for name, (size, digest) in source["files"].items()
+            if not _valid(root / name, size, digest, verify)]
+
+
+def ensure(model_dir=DEFAULT_DIR, say=print, *, verify=False):
+    """Skip hashing existing files on server startup. Always verify new downloads."""
+    root = Path(model_dir)
+    need = missing(root, verify=verify)
+    if need:
         from huggingface_hub import hf_hub_download
-        for f in files:
-            say(f"Downloading {f} from huggingface.co/{HF_REPO}"); hf_hub_download(HF_REPO, f, revision=HF_REV, local_dir=model_dir)
-    if "seed-vc" in need:
-        say(f"Cloning Seed-VC into {seedvc_dir}")
-        subprocess.run(["git", "clone", "--quiet", SEEDVC_URL, seedvc_dir], check=True); subprocess.run(["git", "-C", seedvc_dir, "checkout", "--quiet", SEEDVC_REV], check=True)
-    os.makedirs(f"{model_dir}/voices", exist_ok=True)
+        for repo, source in MANIFEST.items():
+            for name, (size, digest) in source["files"].items():
+                if name not in need:
+                    continue
+                path = root / name
+                if path.is_symlink() or not path.resolve().is_relative_to(root.resolve()):
+                    raise RuntimeError(f"Check the linked model file before replacing it: {path}")
+                say(f"Downloading {name} from huggingface.co/{repo}")
+                hf_hub_download(repo, name, revision=source["revision"], local_dir=root,
+                                force_download=path.exists())
+                if not _valid(path, size, digest, True):
+                    raise RuntimeError(f"Checksum mismatch for {name}. Run python setup_models.py to retry.")
+    (root / "voices").mkdir(parents=True, exist_ok=True)
     return need
 
 
 if __name__ == "__main__":
-    if "--check" in sys.argv: m = missing(); print("Missing: " + ", ".join(m) if m else "Everything is here.")
-    else: print("Fetched: " + ", ".join(n) if (n := ensure()) else "Everything is already here.")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true", help="verify local files without downloading")
+    if parser.parse_args().check:
+        invalid = missing(verify=True)
+        if invalid:
+            raise SystemExit("Missing or invalid files: " + ", ".join(invalid))
+        print("All Flash files verified.")
+    else:
+        ensure(verify=True)
+        print("Flash is ready.")
